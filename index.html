@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLAGVERSE | 3D Flag Quiz</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background:
+        radial-gradient(circle at 50% 0%, #193b69, transparent 45%),
+        #070b16;
+    color: white;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 700px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 25px 0;
+}
+
+.logo {
+    font-size: 13px;
+    letter-spacing: 5px;
+    color: #42d9ff;
+    font-weight: bold;
+}
+
+h1 {
+    font-size: clamp(32px, 8vw, 52px);
+    margin: 12px 0;
+    background: linear-gradient(90deg,#42d9ff,#a18aff);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: #8998b5;
+    font-size: 14px;
+}
+
+.panel {
+    background: rgba(20,31,54,.85);
+    border: 1px solid #294568;
+    border-radius: 22px;
+    padding: 25px;
+    box-shadow: 0 15px 50px #0008;
+    margin-top: 20px;
+}
+
+.section-title {
+    font-size: 20px;
+    margin-bottom: 18px;
+}
+
+.modes {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+}
+
+.mode {
+    padding: 19px 5px;
+    border: 1px solid #334c70;
+    background: #111d34;
+    color: white;
+    border-radius: 14px;
+    font-size: 23px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.mode small {
+    display: block;
+    font-size: 10px;
+    color: #8296b9;
+    margin-top: 6px;
+}
+
+.mode:hover, .mode.selected {
+    border-color: #43d9ff;
+    background: #173c5c;
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px #42d9ff33;
+}
+
+.primary {
+    width: 100%;
+    margin-top: 22px;
+    border: none;
+    border-radius: 13px;
+    padding: 17px;
+    color: #07111f;
+    font-weight: bold;
+    font-size: 16px;
+    background: linear-gradient(100deg,#42d9ff,#8d9aff);
+    cursor: pointer;
+}
+
+.primary:active {
+    transform: scale(.98);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.top-info {
+    display: flex;
+    justify-content: space-between;
+    color: #a6b9d8;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.progress {
+    height: 7px;
+    background: #263651;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#40dfff,#927aff);
+    transition: width .3s;
+}
+
+.question {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+.flag-stage {
+    perspective: 800px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 210px;
+    margin-bottom: 25px;
+}
+
+.flag {
+    font-size: clamp(110px, 30vw, 175px);
+    display: inline-block;
+    transform-style: preserve-3d;
+    filter: drop-shadow(0 15px 15px #0009);
+    animation: wave 3s ease-in-out infinite;
+}
+
+@keyframes wave {
+    0%,100% {
+        transform: rotateY(-12deg) rotateX(5deg) rotateZ(-2deg);
+    }
+    50% {
+        transform: rotateY(12deg) rotateX(-5deg) rotateZ(2deg);
+    }
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answer {
+    padding: 17px 8px;
+    min-height: 65px;
+    background: #172641;
+    border: 1px solid #344b70;
+    color: white;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.answer:hover:not(:disabled) {
+    background: #24466a;
+    border-color: #42d9ff;
+}
+
+.answer.correct {
+    background: #155b46;
+    border-color: #43e7a7;
+}
+
+.answer.wrong {
+    background: #6b263a;
+    border-color: #ff617d;
+}
+
+.answer:disabled {
+    cursor: default;
+}
+
+.feedback {
+    text-align: center;
+    padding: 18px 5px 0;
+    font-weight: bold;
+    min-height: 55px;
+}
+
+.score {
+    font-size: 65px;
+    text-align: center;
+    font-weight: bold;
+    color: #42d9ff;
+    margin: 20px 0;
+}
+
+.result-text {
+    text-align: center;
+    color: #a6b9d8;
+    line-height: 1.7;
+}
+
+.footer {
+    text-align: center;
+    color: #536987;
+    font-size: 11px;
+    padding: 30px 0;
+}
+
+@media(max-width:420px) {
+    .panel { padding: 18px; }
+    .answer { font-size: 12px; }
+    .modes { gap: 8px; }
+    .mode { font-size: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">THE ULTIMATE GEOGRAPHY CHALLENGE</div>
+    <h1>FLAGVERSE</h1>
+    <p class="subtitle">How well do you know the world?</p>
+</header>
+
+<!-- MENU -->
+
+<section id="menu" class="panel">
+    <h2 class="section-title">Choose your challenge</h2>
+    <p class="subtitle" style="margin-bottom:18px">
+        Select how many flags you want to identify.
+    </p>
+
+    <div class="modes">
+        <button class="mode selected" onclick="selectMode(10,this)">
+            10<small>QUICK</small>
+        </button>
+        <button class="mode" onclick="selectMode(25,this)">
+            25<small>CASUAL</small>
+        </button>
+        <button class="mode" onclick="selectMode(50,this)">
+            50<small>PRO</small>
+        </button>
+        <button class="mode" onclick="selectMode(75,this)">
+            75<small>EXPERT</small>
+        </button>
+        <button class="mode" onclick="selectMode(100,this)">
+            100<small>MASTER</small>
+        </button>
+    </div>
+
+    <button class="primary" onclick="startQuiz()">
+        START QUIZ →
+    </button>
+</section>
+
+<!-- GAME -->
+
+<section id="game" class="panel hidden">
+
+    <div class="top-info">
+        <span id="questionCount">QUESTION 1/10</span>
+        <span id="scoreCount">SCORE: 0</span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <h2 class="question">Which country does this flag belong to?</h2>
+
+    <div class="flag-stage">
+        <div class="flag" id="flag">🇬🇧</div>
+    </div>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="primary hidden" id="nextBtn" onclick="nextQuestion()">
+        NEXT FLAG →
+    </button>
+
+</section>
+
+<!-- RESULTS -->
+
+<section id="results" class="panel hidden">
+    <h2 style="text-align:center">QUIZ COMPLETE!</h2>
+    <div class="score" id="finalScore">0/10</div>
+    <p class="result-text" id="resultMessage"></p>
+
+    <button class="primary" onclick="startQuiz()">
+        PLAY AGAIN ↻
+    </button>
+
+    <button class="primary" style="background:#263d5c;color:white"
+        onclick="showMenu()">
+        MAIN MENU
+    </button>
+</section>
+
+<footer class="footer">
+    FLAGVERSE © 2026 · EXPLORE THE WORLD
+</footer>
+
+</div>
+
+<script>
+
+const countries = [
+["🇬🇧","United Kingdom"],
+["🇺🇸","United States"],
+["🇨🇦","Canada"],
+["🇦🇺","Australia"],
+["🇳🇿","New Zealand"],
+["🇫🇷","France"],
+["🇩🇪","Germany"],
+["🇮🇹","Italy"],
+["🇪🇸","Spain"],
+["🇵🇹","Portugal"],
+["🇳🇱","Netherlands"],
+["🇧🇪","Belgium"],
+["🇨🇭","Switzerland"],
+["🇦🇹","Austria"],
+["🇸🇪","Sweden"],
+["🇳🇴","Norway"],
+["🇩🇰","Denmark"],
+["🇫🇮","Finland"],
+["🇮🇸","Iceland"],
+["🇮🇪","Ireland"],
+["🇵🇱","Poland"],
+["🇺🇦","Ukraine"],
+["🇷🇺","Russia"],
+["🇬🇷","Greece"],
+["🇹🇷","Turkey"],
+["🇯🇵","Japan"],
+["🇨🇳","China"],
+["🇰🇷","South Korea"],
+["🇮🇳","India"],
+["🇵🇰","Pakistan"],
+["🇧🇩","Bangladesh"],
+["🇱🇰","Sri Lanka"],
+["🇳🇵","Nepal"],
+["🇹🇭","Thailand"],
+["🇻🇳","Vietnam"],
+["🇵🇭","Philippines"],
+["🇮🇩","Indonesia"],
+["🇲🇾","Malaysia"],
+["🇸🇬","Singapore"],
+["🇸🇦","Saudi Arabia"],
+["🇦🇪","United Arab Emirates"],
+["🇶🇦","Qatar"],
+["🇮🇱","Israel"],
+["🇯🇴","Jordan"],
+["🇮🇷","Iran"],
+["🇮🇶","Iraq"],
+["🇰🇿","Kazakhstan"],
+["🇺🇿","Uzbekistan"],
+["🇬🇪","Georgia"],
+["🇦🇿","Azerbaijan"],
+["🇦🇲","Armenia"],
+["🇪🇬","Egypt"],
+["🇲🇦","Morocco"],
+["🇩🇿","Algeria"],
+["🇹🇳","Tunisia"],
+["🇿🇦","South Africa"],
+["🇳🇬","Nigeria"],
+["🇰🇪","Kenya"],
+["🇬🇭","Ghana"],
+["🇪🇹","Ethiopia"],
+["🇹🇿","Tanzania"],
+["🇺🇬","Uganda"],
+["🇸🇳","Senegal"],
+["🇨🇲","Cameroon"],
+["🇨🇮","Ivory Coast"],
+["🇨🇩","DR Congo"],
+["🇧🇷","Brazil"],
+["🇦🇷","Argentina"],
+["🇨🇱","Chile"],
+["🇵🇪","Peru"],
+["🇨🇴","Colombia"],
+["🇻🇪","Venezuela"],
+["🇺🇾","Uruguay"],
+["🇵🇾","Paraguay"],
+["🇧🇴","Bolivia"],
+["🇪🇨","Ecuador"],
+["🇲🇽","Mexico"],
+["🇨🇺","Cuba"],
+["🇯🇲","Jamaica"],
+["🇩🇴","Dominican Republic"],
+["🇨🇷","Costa Rica"],
+["🇵🇦","Panama"],
+["🇬🇹","Guatemala"],
+["🇭🇳","Honduras"],
+["🇸🇻","El Salvador"],
+["🇳🇮","Nicaragua"],
+["🇭🇹","Haiti"],
+["🇧🇸","Bahamas"],
+["🇧🇧","Barbados"],
+["🇹🇹","Trinidad and Tobago"],
+["🇫🇯","Fiji"],
+["🇵🇬","Papua New Guinea"],
+["🇼🇸","Samoa"],
+["🇲🇻","Maldives"],
+["🇲🇳","Mongolia"],
+["🇰🇭","Cambodia"],
+["🇱🇦","Laos"],
+["🇲🇲","Myanmar"],
+["🇧🇹","Bhutan"],
+["🇱🇹","Lithuania"],
+["🇱🇻","Latvia"],
+["🇪🇪","Estonia"]
+];
+
+let mode = 10;
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+
+function selectMode(n,button) {
+    mode = n;
+    document.querySelectorAll(".mode").forEach(b =>
+        b.classList.remove("selected")
+    );
+    button.classList.add("selected");
+}
+
+function shuffle(array) {
+    return [...array].sort(() => Math.random() - 0.5);
+}
+
+function startQuiz() {
+    questions = shuffle(countries).slice(0,mode);
+    current = 0;
+    score = 0;
+
+    document.getElementById("menu").classList.add("hidden");
+    document.getElementById("results").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+
+    showQuestion();
+}
+
+function showQuestion() {
+    answered = false;
+
+    const q = questions[current];
+
+    document.getElementById("flag").textContent = q[0];
+    document.getElementById("questionCount").textContent =
+        `QUESTION ${current+1}/${mode}`;
+
+    document.getElementById("scoreCount").textContent =
+        `SCORE: ${score}`;
+
+    document.getElementById("progress").style.width =
+        `${current/mode*100}%`;
+
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("nextBtn").classList.add("hidden");
+
+    const wrong = shuffle(
+        countries.filter(c => c[1] !== q[1])
+    ).slice(0,3);
+
+    const options = shuffle([q,...wrong]);
+
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "answer";
+        btn.textContent = option[1];
+
+        btn.onclick = () => checkAnswer(option,btn,q);
+
+        answers.appendChild(btn);
+    });
+}
+
+function checkAnswer(option,button,correct) {
+    if(answered) return;
+    answered = true;
+
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach(btn => {
+        btn.disabled = true;
+
+        if(btn.textContent === correct[1]) {
+            btn.classList.add("correct");
+        }
+    });
+
+    if(option[1] === correct[1]) {
+        score++;
+        document.getElementById("feedback").textContent =
+            "✓ CORRECT! GREAT JOB!";
+        document.getElementById("feedback").style.color = "#43e7a7";
+    } else {
+        button.classList.add("wrong");
+        document.getElementById("feedback").textContent =
+            "✕ INCORRECT! It was " + correct[1];
+        document.getElementById("feedback").style.color = "#ff7189";
+    }
+
+    document.getElementById("scoreCount").textContent =
+        `SCORE: ${score}`;
+
+    document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+    current++;
+
+    if(current >= mode) {
+        finishQuiz();
+    } else {
+        showQuestion();
+    }
+}
+
+function finishQuiz() {
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("results").classList.remove("hidden");
+
+    document.getElementById("progress").style.width = "100%";
+
+    document.getElementById("finalScore").textContent =
+        `${score}/${mode}`;
+
+    let percentage = Math.round(score/mode*100);
+
+    let message;
+
+    if(percentage === 100) {
+        message = "PERFECT SCORE! You are a world geography legend! 🌍";
+    } else if(percentage >= 80) {
+        message = "AMAZING! You know your flags extremely well!";
+    } else if(percentage >= 60) {
+        message = "GREAT WORK! Keep exploring the world!";
+    } else if(percentage >= 40) {
+        message = "NOT BAD! A little more practice and you'll improve.";
+    } else {
+        message = "Keep practising! There are so many flags to discover.";
+    }
+
+    document.getElementById("resultMessage").textContent =
+        message + " Your accuracy: " + percentage + "%.";
+}
+
+function showMenu() {
+    document.getElementById("results").classList.add("hidden");
+    document.getElementById("menu").classList.remove("hidden");
+}
+
+</script>
+</body>
+</html>
